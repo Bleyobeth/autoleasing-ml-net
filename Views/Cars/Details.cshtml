@@ -1,0 +1,270 @@
+@model AutoLeasing.Models.Car
+@{
+    ViewData["Title"] = $"{Model.Brand} {Model.Model}";
+    var recommendation = ViewBag.Recommendation as string;
+    var confidence = ViewBag.Confidence as float?;
+    var evalClass = ViewBag.EvaluationClass as string;
+    var similarCars = ViewBag.SimilarCars as List<AutoLeasing.Models.Car>;
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Головна</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Cars" asp-action="Index">Автомобілі</a></li>
+            <li class="breadcrumb-item active">@Model.Brand @Model.Model</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="position-relative">
+                    <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "https://via.placeholder.com/800x400?text=" + Model.Brand + "+" + Model.Model : Model.ImageUrl)" 
+                         class="card-img-top" alt="@Model.Brand @Model.Model" 
+                         style="height: 400px; object-fit: cover;"
+                         onerror="this.src='https://via.placeholder.com/800x400?text=@Model.Brand+@Model.Model'">
+                    @if (!Model.IsAvailable)
+                    {
+                        <div class="position-absolute top-0 end-0 m-3">
+                            <span class="badge bg-danger fs-6">Недоступний для лізингу</span>
+                        </div>
+                    }
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h1 class="card-title mb-1">@Model.Brand @Model.Model</h1>
+                            <p class="text-muted mb-0">@Model.Year рік випуску</p>
+                        </div>
+                        <h2 class="text-primary mb-0">
+                            @Model.Price.ToString("C0", new System.Globalization.CultureInfo("uk-UA"))
+                        </h2>
+                    </div>
+
+                    <p class="card-text">@Model.Description</p>
+
+                    <hr>
+
+                    <h5 class="mb-3"><i class="bi bi-list-check me-2"></i>Характеристики</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="text-muted"><i class="bi bi-fuel-pump me-2"></i>Тип палива</td>
+                                    <td class="fw-bold">@Model.FuelType</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted"><i class="bi bi-gear me-2"></i>Коробка передач</td>
+                                    <td class="fw-bold">@Model.Transmission</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted"><i class="bi bi-speedometer2 me-2"></i>Пробіг</td>
+                                    <td class="fw-bold">@Model.Mileage.ToString("N0") км</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted"><i class="bi bi-door-open me-2"></i>Кількість дверей</td>
+                                    <td class="fw-bold">@Model.Doors</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="text-muted"><i class="bi bi-people me-2"></i>Кількість місць</td>
+                                    <td class="fw-bold">@Model.Persons</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted"><i class="bi bi-briefcase me-2"></i>Багажник</td>
+                                    <td class="fw-bold">@Model.LuggageSize</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted"><i class="bi bi-shield-check me-2"></i>Рівень безпеки</td>
+                                    <td class="fw-bold">@Model.SafetyRating</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted"><i class="bi bi-tools me-2"></i>Обслуговування/рік</td>
+                                    <td class="fw-bold">@Model.MaintenanceCost.ToString("C0", new System.Globalization.CultureInfo("uk-UA"))</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="d-flex gap-2 flex-wrap">
+                        @if (Model.IsAvailable)
+                        {
+                            <a asp-controller="Contracts" asp-action="Create" asp-route-carId="@Model.Id" 
+                               class="btn btn-success btn-lg">
+                                <i class="bi bi-file-earmark-plus me-2"></i>Оформити лізинг
+                            </a>
+                        }
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">
+                            <i class="bi bi-pencil me-2"></i>Редагувати
+                        </a>
+                        <button type="button" class="btn btn-outline-danger" 
+                                data-bs-toggle="modal" data-bs-target="#deleteModal">
+                            <i class="bi bi-trash me-2"></i>Видалити
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="addToFavorites(@Model.Id)">
+                            <i class="bi bi-heart me-2"></i>В обране
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- ML Оцінка -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-robot me-2"></i>ML Оцінка</h5>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.EvaluationResult))
+                    {
+                        var bgClass = evalClass switch {
+                            "vgood" => "bg-success",
+                            "good" => "bg-info",
+                            "acc" => "bg-warning",
+                            _ => "bg-danger"
+                        };
+                        <div class="text-center mb-3">
+                            <span class="badge @bgClass fs-4 px-4 py-2">@Model.EvaluationResult</span>
+                        </div>
+                        @if (confidence.HasValue)
+                        {
+                            <div class="progress mb-3" style="height: 20px;">
+                                <div class="progress-bar @bgClass" role="progressbar" 
+                                     style="width: @confidence%">
+                                    @confidence.Value.ToString("F1")%
+                                </div>
+                            </div>
+                        }
+                        <div class="alert alert-light">
+                            <small>@recommendation</small>
+                        </div>
+                    }
+                    <a asp-controller="Evaluation" asp-action="Index" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-calculator me-2"></i>Детальна оцінка
+                    </a>
+                </div>
+            </div>
+
+            <!-- Калькулятор лізингу -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-calculator me-2"></i>Калькулятор лізингу</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Термін (місяців)</label>
+                        <select id="calcMonths" class="form-select">
+                            <option value="12">12 місяців</option>
+                            <option value="24" selected>24 місяці</option>
+                            <option value="36">36 місяців</option>
+                            <option value="48">48 місяців</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Початковий внесок (%)</label>
+                        <input type="range" id="calcDownPayment" class="form-range" 
+                               min="0" max="50" value="10">
+                        <span id="downPaymentValue">10%</span>
+                    </div>
+                    <button type="button" class="btn btn-primary w-100 mb-3" onclick="calculateLease()">
+                        Розрахувати
+                    </button>
+                    <div id="calcResult" class="d-none">
+                        <hr>
+                        <table class="table table-sm">
+                            <tr>
+                                <td>Початковий внесок:</td>
+                                <td class="text-end fw-bold" id="resDownPayment">-</td>
+                            </tr>
+                            <tr>
+                                <td>Щомісячний платіж:</td>
+                                <td class="text-end fw-bold text-primary" id="resMonthly">-</td>
+                            </tr>
+                            <tr>
+                                <td>Загальна сума:</td>
+                                <td class="text-end fw-bold" id="resTotal">-</td>
+                            </tr>
+                            <tr class="text-muted">
+                                <td><small>Переплата:</small></td>
+                                <td class="text-end"><small id="resInterest">-</small></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Схожі автомобілі -->
+    @if (similarCars != null && similarCars.Any())
+    {
+        <h3 class="mb-4"><i class="bi bi-car-front me-2"></i>Схожі автомобілі</h3>
+        <div class="row">
+            @foreach (var car in similarCars)
+            {
+                <div class="col-md-4 mb-4">
+                    @await Html.PartialAsync("_CarCard", car)
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Modal видалення -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Підтвердження видалення</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Ви впевнені, що хочете видалити <strong>@Model.Brand @Model.Model</strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Скасувати</button>
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">Видалити</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('calcDownPayment').addEventListener('input', function() {
+        document.getElementById('downPaymentValue').textContent = this.value + '%';
+    });
+    
+    function calculateLease() {
+        const months = document.getElementById('calcMonths').value;
+        const downPayment = document.getElementById('calcDownPayment').value;
+        
+        fetch('/Contracts/Calculate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `carId=@Model.Id&months=${months}&downPaymentPercent=${downPayment}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('calcResult').classList.remove('d-none');
+            document.getElementById('resDownPayment').textContent = 
+                new Intl.NumberFormat('uk-UA', { style: 'currency', currency: 'UAH' }).format(data.downPayment);
+            document.getElementById('resMonthly').textContent = 
+                new Intl.NumberFormat('uk-UA', { style: 'currency', currency: 'UAH' }).format(data.monthlyPayment);
+            document.getElementById('resTotal').textContent = 
+                new Intl.NumberFormat('uk-UA', { style: 'currency', currency: 'UAH' }).format(data.totalAmount);
+            document.getElementById('resInterest').textContent = 
+                new Intl.NumberFormat('uk-UA', { style: 'currency', currency: 'UAH' }).format(data.interestPaid);
+        });
+    }
+</script>
+}

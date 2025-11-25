@@ -1,0 +1,163 @@
+@model AutoLeasing.Models.CarEvaluationViewModel
+@{
+    ViewData["Title"] = "ML Оцінка автомобіля";
+    var showResult = ViewBag.ShowResult as bool? ?? false;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center mb-5">
+                <h1><i class="bi bi-robot me-2 text-primary"></i>ML Оцінка автомобіля</h1>
+                <p class="lead text-muted">
+                    Оцінка автомобіля за критерієм ціна/якість на основі машинного навчання
+                </p>
+                <span class="badge bg-secondary">
+                    <i class="bi bi-cpu me-1"></i>@ViewBag.ModelMetrics
+                </span>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="bi bi-sliders me-2"></i>Параметри оцінки</h5>
+                        </div>
+                        <div class="card-body">
+                            <form asp-action="Index" method="post">
+                                @Html.AntiForgeryToken()
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">
+                                        <i class="bi bi-currency-dollar me-1"></i>Ціна покупки
+                                    </label>
+                                    <select asp-for="Buying" class="form-select">
+                                        @foreach (var opt in AutoLeasing.Models.CarEvaluationViewModel.BuyingOptions)
+                                        {
+                                            <option value="@opt.Value" selected="@(Model.Buying == opt.Value)">@opt.Text</option>
+                                        }
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">
+                                        <i class="bi bi-tools me-1"></i>Вартість обслуговування
+                                    </label>
+                                    <select asp-for="Maint" class="form-select">
+                                        @foreach (var opt in AutoLeasing.Models.CarEvaluationViewModel.MaintOptions)
+                                        {
+                                            <option value="@opt.Value" selected="@(Model.Maint == opt.Value)">@opt.Text</option>
+                                        }
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">
+                                        <i class="bi bi-door-open me-1"></i>Кількість дверей
+                                    </label>
+                                    <select asp-for="Doors" class="form-select">
+                                        @foreach (var opt in AutoLeasing.Models.CarEvaluationViewModel.DoorsOptions)
+                                        {
+                                            <option value="@opt.Value" selected="@(Model.Doors == opt.Value)">@opt.Text</option>
+                                        }
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">
+                                        <i class="bi bi-people me-1"></i>Кількість пасажирів
+                                    </label>
+                                    <select asp-for="Persons" class="form-select">
+                                        @foreach (var opt in AutoLeasing.Models.CarEvaluationViewModel.PersonsOptions)
+                                        {
+                                            <option value="@opt.Value" selected="@(Model.Persons == opt.Value)">@opt.Text</option>
+                                        }
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">
+                                        <i class="bi bi-briefcase me-1"></i>Розмір багажника
+                                    </label>
+                                    <select asp-for="LugBoot" class="form-select">
+                                        @foreach (var opt in AutoLeasing.Models.CarEvaluationViewModel.LugBootOptions)
+                                        {
+                                            <option value="@opt.Value" selected="@(Model.LugBoot == opt.Value)">@opt.Text</option>
+                                        }
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label class="form-label">
+                                        <i class="bi bi-shield-check me-1"></i>Рівень безпеки
+                                    </label>
+                                    <select asp-for="Safety" class="form-select">
+                                        @foreach (var opt in AutoLeasing.Models.CarEvaluationViewModel.SafetyOptions)
+                                        {
+                                            <option value="@opt.Value" selected="@(Model.Safety == opt.Value)">@opt.Text</option>
+                                        }
+                                    </select>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="bi bi-calculator me-2"></i>Оцінити автомобіль
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6">
+                    @if (showResult && !string.IsNullOrEmpty(Model.PredictedClass))
+                    {
+                        @await Html.PartialAsync("_EvaluationResult", Model)
+                        
+                        <div class="mt-4">
+                            <a asp-controller="Cars" asp-action="Index" class="btn btn-outline-primary">
+                                <i class="bi bi-car-front me-2"></i>Переглянути автомобілі
+                            </a>
+                            <a asp-action="EvaluateAll" class="btn btn-outline-secondary">
+                                <i class="bi bi-list-check me-2"></i>Оцінити всі авто
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="card bg-light">
+                            <div class="card-body text-center py-5">
+                                <i class="bi bi-arrow-left text-muted" style="font-size: 4rem;"></i>
+                                <h4 class="mt-3">Заповніть форму</h4>
+                                <p class="text-muted">
+                                    Вкажіть характеристики автомобіля для отримання ML оцінки
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Про модель</h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-2">
+                                    <strong>Датасет:</strong> UCI Car Evaluation
+                                </p>
+                                <p class="mb-2">
+                                    <strong>Алгоритм:</strong> SDCA Maximum Entropy
+                                </p>
+                                <p class="mb-2">
+                                    <strong>Класи:</strong>
+                                </p>
+                                <ul class="mb-0">
+                                    <li><span class="text-danger">unacc</span> - неприйнятно</li>
+                                    <li><span class="text-warning">acc</span> - прийнятно</li>
+                                    <li><span class="text-info">good</span> - добре</li>
+                                    <li><span class="text-success">vgood</span> - дуже добре</li>
+                                </ul>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

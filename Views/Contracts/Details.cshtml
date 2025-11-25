@@ -1,0 +1,234 @@
+@model AutoLeasing.Models.LeaseContract
+@{
+    ViewData["Title"] = $"Договір #{Model.Id}";
+    var carEvaluation = ViewBag.CarEvaluation as string;
+    var carRecommendation = ViewBag.CarRecommendation as string;
+    
+    var statusClass = Model.Status switch {
+        "Active" => "bg-success",
+        "Completed" => "bg-secondary",
+        _ => "bg-danger"
+    };
+    var statusText = Model.Status switch {
+        "Active" => "Активний",
+        "Completed" => "Завершено",
+        _ => "Скасовано"
+    };
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">Договори</a></li>
+            <li class="breadcrumb-item active">Договір #@Model.Id</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>Договір #@Model.Id</h1>
+            <span class="badge @statusClass fs-6">@statusText</span>
+        </div>
+        <div class="btn-group">
+            <a asp-action="Print" asp-route-id="@Model.Id" class="btn btn-outline-secondary" target="_blank">
+                <i class="bi bi-printer me-2"></i>Друк
+            </a>
+            @if (Model.Status == "Active")
+            {
+                <form asp-action="Complete" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-success" 
+                            onclick="return confirm('Ви впевнені, що хочете завершити договір?')">
+                        <i class="bi bi-check-circle me-2"></i>Завершити
+                    </button>
+                </form>
+                <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger"
+                            onclick="return confirm('Ви впевнені, що хочете скасувати договір?')">
+                        <i class="bi bi-x-circle me-2"></i>Скасувати
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Основна інформація -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Інформація про договір</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="text-muted">Дата створення</td>
+                                    <td class="fw-bold">@Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Початок лізингу</td>
+                                    <td class="fw-bold">@Model.StartDate.ToString("dd.MM.yyyy")</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Закінчення лізингу</td>
+                                    <td class="fw-bold">@Model.EndDate.ToString("dd.MM.yyyy")</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Термін</td>
+                                    <td class="fw-bold">@Model.LeasePeriodMonths місяців</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="text-muted">Початковий внесок</td>
+                                    <td class="fw-bold">@Model.DownPayment.ToString("C0", new System.Globalization.CultureInfo("uk-UA"))</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Щомісячний платіж</td>
+                                    <td class="fw-bold text-primary fs-5">@Model.MonthlyPayment.ToString("C0", new System.Globalization.CultureInfo("uk-UA"))</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Загальна сума</td>
+                                    <td class="fw-bold text-success fs-5">@Model.TotalAmount.ToString("C0", new System.Globalization.CultureInfo("uk-UA"))</td>
+                                </tr>
+                                @if (Model.Status == "Active")
+                                {
+                                    <tr>
+                                        <td class="text-muted">Залишилось днів</td>
+                                        <td class="fw-bold">@Model.DaysRemaining</td>
+                                    </tr>
+                                }
+                            </table>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <hr>
+                        <h6>Примітки:</h6>
+                        <p class="mb-0">@Model.Notes</p>
+                    }
+                </div>
+            </div>
+
+            <!-- Клієнт -->
+            @if (Model.Client != null)
+            {
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-person me-2"></i>Клієнт</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                 style="width: 60px; height: 60px; font-size: 1.5rem;">
+                                @Model.Client.FirstName[0]@Model.Client.LastName[0]
+                            </div>
+                            <div>
+                                <h5 class="mb-1">@Model.Client.FullName</h5>
+                                <p class="mb-0 text-muted">
+                                    <i class="bi bi-envelope me-1"></i>@Model.Client.Email
+                                    <i class="bi bi-telephone ms-3 me-1"></i>@Model.Client.Phone
+                                </p>
+                            </div>
+                            <a asp-controller="Clients" asp-action="Details" asp-route-id="@Model.ClientId" 
+                               class="btn btn-outline-primary ms-auto">
+                                Детальніше
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Автомобіль -->
+            @if (Model.Car != null)
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-car-front me-2"></i>Автомобіль</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-4">
+                                <img src="@(string.IsNullOrEmpty(Model.Car.ImageUrl) ? "https://via.placeholder.com/300x200" : Model.Car.ImageUrl)" 
+                                     class="img-fluid rounded" alt="@Model.Car.Brand @Model.Car.Model"
+                                     onerror="this.src='https://via.placeholder.com/300x200?text=@Model.Car.Brand+@Model.Car.Model'">
+                            </div>
+                            <div class="col-md-8">
+                                <h4>@Model.Car.Brand @Model.Car.Model</h4>
+                                <p class="text-muted">@Model.Car.Year рік випуску</p>
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    <span class="badge bg-secondary">@Model.Car.FuelType</span>
+                                    <span class="badge bg-secondary">@Model.Car.Transmission</span>
+                                    <span class="badge bg-secondary">@Model.Car.Doors дв.</span>
+                                    <span class="badge bg-secondary">@Model.Car.Persons ос.</span>
+                                </div>
+                                <h5 class="text-primary">@Model.Car.Price.ToString("C0", new System.Globalization.CultureInfo("uk-UA"))</h5>
+                                <a asp-controller="Cars" asp-action="Details" asp-route-id="@Model.CarId" 
+                                   class="btn btn-outline-primary">
+                                    Детальніше
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Графік платежів -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Графік платежів</h5>
+                </div>
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Дата</th>
+                                <th>Сума</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.LeasePeriodMonths; i++)
+                            {
+                                var paymentDate = Model.StartDate.AddMonths(i);
+                                var isPaid = paymentDate < DateTime.Now;
+                                <tr class="@(isPaid ? "table-success" : "")">
+                                    <td>@(i + 1)</td>
+                                    <td>@paymentDate.ToString("dd.MM.yyyy")</td>
+                                    <td>
+                                        @Model.MonthlyPayment.ToString("C0", new System.Globalization.CultureInfo("uk-UA"))
+                                        @if (isPaid)
+                                        {
+                                            <i class="bi bi-check-circle-fill text-success"></i>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ML Оцінка -->
+            @if (!string.IsNullOrEmpty(carEvaluation))
+            {
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="bi bi-robot me-2"></i>ML Оцінка авто</h5>
+                    </div>
+                    <div class="card-body">
+                        <h4 class="text-center">@carEvaluation</h4>
+                        <p class="text-muted small">@carRecommendation</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

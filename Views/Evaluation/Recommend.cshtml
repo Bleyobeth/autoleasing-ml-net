@@ -1,0 +1,184 @@
+@model AutoLeasing.Controllers.CarRecommendationRequest
+@{
+    ViewData["Title"] = "Рекомендації автомобілів";
+    var recommendations = ViewBag.Recommendations as List<AutoLeasing.Controllers.CarRecommendation>;
+}
+
+<div class="container py-4">
+    <div class="text-center mb-5">
+        <h1><i class="bi bi-stars me-2 text-warning"></i>Рекомендації автомобілів</h1>
+        <p class="lead text-muted">Знайдіть ідеальний автомобіль на основі ваших побажань та ML аналізу</p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-sliders me-2"></i>Ваші побажання</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Recommend" method="post">
+                        @Html.AntiForgeryToken()
+                        
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-wallet2 me-1"></i>Максимальний бюджет (₴)
+                            </label>
+                            <input type="number" asp-for="MaxBudget" class="form-control" min="10000" step="5000">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-fuel-pump me-1"></i>Тип палива
+                            </label>
+                            <select asp-for="PreferredFuelType" class="form-select">
+                                <option value="">Будь-який</option>
+                                <option value="Petrol">Бензин</option>
+                                <option value="Diesel">Дизель</option>
+                                <option value="Electric">Електро</option>
+                                <option value="Hybrid">Гібрид</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-gear me-1"></i>Коробка передач
+                            </label>
+                            <select asp-for="PreferredTransmission" class="form-select">
+                                <option value="">Будь-яка</option>
+                                <option value="Manual">Механіка</option>
+                                <option value="Automatic">Автомат</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-people me-1"></i>Мінімум місць
+                            </label>
+                            <select asp-for="MinPersons" class="form-select">
+                                <option value="2">2</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                                <option value="7">7+</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input type="checkbox" asp-for="SafetyPriority" class="form-check-input">
+                                <label class="form-check-label" asp-for="SafetyPriority">
+                                    <i class="bi bi-shield-check me-1"></i>Пріоритет безпеки
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search me-2"></i>Знайти рекомендації
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            @if (recommendations != null && recommendations.Any())
+            {
+                <h4 class="mb-4">
+                    <i class="bi bi-trophy text-warning me-2"></i>Топ-@recommendations.Count рекомендацій для вас
+                </h4>
+                
+                @for (int i = 0; i < recommendations.Count; i++)
+                {
+                    var rec = recommendations[i];
+                    var medalClass = i switch {
+                        0 => "text-warning",
+                        1 => "text-secondary",
+                        2 => "text-danger",
+                        _ => "text-muted"
+                    };
+                    var medalIcon = i switch {
+                        0 => "bi-trophy-fill",
+                        1 => "bi-award-fill",
+                        2 => "bi-award",
+                        _ => "bi-star"
+                    };
+                    
+                    var evalBadge = rec.EvaluationClass switch {
+                        "vgood" => "bg-success",
+                        "good" => "bg-info",
+                        "acc" => "bg-warning text-dark",
+                        _ => "bg-danger"
+                    };
+                    
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-auto">
+                                    <div class="text-center">
+                                        <i class="bi @medalIcon @medalClass" style="font-size: 2.5rem;"></i>
+                                        <div class="fw-bold">#@(i + 1)</div>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <img src="@(string.IsNullOrEmpty(rec.Car.ImageUrl) ? "https://via.placeholder.com/100x80" : rec.Car.ImageUrl)" 
+                                         class="rounded" style="width: 100px; height: 80px; object-fit: cover;"
+                                         onerror="this.src='https://via.placeholder.com/100x80?text=Auto'">
+                                </div>
+                                <div class="col">
+                                    <h5 class="mb-1">@rec.Car.Brand @rec.Car.Model (@rec.Car.Year)</h5>
+                                    <div class="mb-2">
+                                        <span class="badge bg-primary me-1">@rec.Car.FuelType</span>
+                                        <span class="badge bg-secondary me-1">@rec.Car.Transmission</span>
+                                        <span class="badge @evalBadge">ML: @rec.EvaluationClassUkrainian</span>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @foreach (var reason in rec.MatchReasons)
+                                        {
+                                            <small class="text-success">@reason</small>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="col-auto text-end">
+                                    <h4 class="text-primary mb-2">
+                                        @rec.Car.Price.ToString("C0", new System.Globalization.CultureInfo("uk-UA"))
+                                    </h4>
+                                    <div class="progress mb-2" style="width: 100px; height: 8px;">
+                                        <div class="progress-bar bg-success" style="width: @(rec.RecommendationScore)%"></div>
+                                    </div>
+                                    <small class="text-muted">Відповідність: @rec.RecommendationScore.ToString("F0")%</small>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="d-flex flex-column gap-2">
+                                        <a asp-controller="Cars" asp-action="Details" asp-route-id="@rec.Car.Id" 
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-eye me-1"></i>Детальніше
+                                        </a>
+                                        @if (rec.Car.IsAvailable)
+                                        {
+                                            <a asp-controller="Contracts" asp-action="Create" asp-route-carId="@rec.Car.Id"
+                                               class="btn btn-success btn-sm">
+                                                <i class="bi bi-file-plus me-1"></i>Лізинг
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="card bg-light">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-arrow-left-circle text-muted" style="font-size: 4rem;"></i>
+                        <h4 class="mt-3">Вкажіть ваші побажання</h4>
+                        <p class="text-muted">
+                            Заповніть форму зліва, щоб отримати персоналізовані рекомендації
+                        </p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

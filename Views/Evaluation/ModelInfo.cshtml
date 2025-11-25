@@ -1,0 +1,172 @@
+@{
+    ViewData["Title"] = "Про ML модель";
+    var datasetInfo = ViewBag.DatasetInfo;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center mb-5">
+                <h1><i class="bi bi-info-circle me-2"></i>Про ML модель</h1>
+                <p class="lead text-muted">Технічна інформація про модель машинного навчання</p>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="bi bi-database me-2"></i>Датасет</h5>
+                        </div>
+                        <div class="card-body">
+                            <h5>UCI Car Evaluation Dataset</h5>
+                            <p class="text-muted">
+                                Датасет для оцінки автомобілів за критерієм ціна/якість, 
+                                створений на основі структурної моделі прийняття рішень.
+                            </p>
+                            <a href="https://archive.ics.uci.edu/dataset/19/car+evaluation" 
+                               target="_blank" class="btn btn-outline-primary">
+                                <i class="bi bi-link-45deg me-1"></i>Джерело датасету
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="bi bi-cpu me-2"></i>Метрики моделі</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-3">@ViewBag.ModelMetrics</p>
+                            <div class="alert alert-info mb-0">
+                                <small>
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Модель автоматично перенавчається при першому запуску застосунку
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-list-check me-2"></i>Ознаки (Features)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Ознака</th>
+                                    <th>Опис</th>
+                                    <th>Можливі значення</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>buying</code></td>
+                                    <td>Ціна покупки автомобіля</td>
+                                    <td><span class="badge bg-secondary">vhigh</span> <span class="badge bg-secondary">high</span> <span class="badge bg-secondary">med</span> <span class="badge bg-secondary">low</span></td>
+                                </tr>
+                                <tr>
+                                    <td><code>maint</code></td>
+                                    <td>Вартість обслуговування</td>
+                                    <td><span class="badge bg-secondary">vhigh</span> <span class="badge bg-secondary">high</span> <span class="badge bg-secondary">med</span> <span class="badge bg-secondary">low</span></td>
+                                </tr>
+                                <tr>
+                                    <td><code>doors</code></td>
+                                    <td>Кількість дверей</td>
+                                    <td><span class="badge bg-secondary">2</span> <span class="badge bg-secondary">3</span> <span class="badge bg-secondary">4</span> <span class="badge bg-secondary">5more</span></td>
+                                </tr>
+                                <tr>
+                                    <td><code>persons</code></td>
+                                    <td>Кількість пасажирів</td>
+                                    <td><span class="badge bg-secondary">2</span> <span class="badge bg-secondary">4</span> <span class="badge bg-secondary">more</span></td>
+                                </tr>
+                                <tr>
+                                    <td><code>lug_boot</code></td>
+                                    <td>Розмір багажника</td>
+                                    <td><span class="badge bg-secondary">small</span> <span class="badge bg-secondary">med</span> <span class="badge bg-secondary">big</span></td>
+                                </tr>
+                                <tr>
+                                    <td><code>safety</code></td>
+                                    <td>Рівень безпеки</td>
+                                    <td><span class="badge bg-secondary">low</span> <span class="badge bg-secondary">med</span> <span class="badge bg-secondary">high</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-tags me-2"></i>Класи (Labels)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="card bg-danger text-white">
+                                <div class="card-body text-center">
+                                    <h4>unacc</h4>
+                                    <p class="mb-0">Неприйнятно</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="card bg-warning">
+                                <div class="card-body text-center">
+                                    <h4>acc</h4>
+                                    <p class="mb-0">Прийнятно</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body text-center">
+                                    <h4>good</h4>
+                                    <p class="mb-0">Добре</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body text-center">
+                                    <h4>vgood</h4>
+                                    <p class="mb-0">Дуже добре</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-gear me-2"></i>Алгоритм та технології</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Алгоритм класифікації</h6>
+                            <p><strong>SDCA Maximum Entropy</strong> (Stochastic Dual Coordinate Ascent)</p>
+                            <p class="text-muted">
+                                Ефективний алгоритм для багатокласової класифікації з хорошою 
+                                швидкістю навчання та високою точністю.
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Технології</h6>
+                            <ul>
+                                <li><strong>ML.NET 3.0</strong> - фреймворк машинного навчання від Microsoft</li>
+                                <li><strong>ASP.NET Core MVC</strong> - веб-фреймворк</li>
+                                <li><strong>.NET 8</strong> - платформа виконання</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

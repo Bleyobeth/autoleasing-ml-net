@@ -1,0 +1,55 @@
+@{
+    ViewData["Title"] = "Вхід";
+    var clients = ViewBag.Clients as List<AutoLeasing.Models.Client>;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4 class="mb-0"><i class="bi bi-box-arrow-in-right me-2"></i>Вхід в систему</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Login" method="post">
+                        <div class="mb-4">
+                            <label class="form-label">Email клієнта</label>
+                            <select name="email" class="form-select form-select-lg" required>
+                                <option value="">Оберіть клієнта...</option>
+                                @if (clients != null)
+                                {
+                                    @foreach (var client in clients)
+                                    {
+                                        <option value="@client.Email">@client.FullName (@client.Email)</option>
+                                    }
+                                }
+                            </select>
+                            <small class="text-muted">
+                                Для демонстрації: оберіть існуючого клієнта зі списку
+                            </small>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Увійти
+                        </button>
+                    </form>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="text-center">
+                        <p class="text-muted mb-2">Ще не зареєстровані?</p>
+                        <a asp-controller="Clients" asp-action="Create" class="btn btn-outline-success">
+                            <i class="bi bi-person-plus me-2"></i>Зареєструватися
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="alert alert-info mt-4">
+                <i class="bi bi-info-circle me-2"></i>
+                <strong>Примітка:</strong> Це спрощена система авторизації через сесії 
+                для демонстрації функціональності застосунку.
+            </div>
+        </div>
+    </div>
+</div>

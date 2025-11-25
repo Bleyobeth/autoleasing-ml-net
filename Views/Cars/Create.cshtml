@@ -1,0 +1,140 @@
+@model AutoLeasing.Models.Car
+@{
+    ViewData["Title"] = "Додати автомобіль";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index">Автомобілі</a></li>
+                    <li class="breadcrumb-item active">Додати</li>
+                </ol>
+            </nav>
+
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-car-front-fill me-2"></i>Додати новий автомобіль</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        
+                        <h5 class="mb-3"><i class="bi bi-info-circle me-2"></i>Основна інформація</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Марка</label>
+                                <input asp-for="Brand" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Модель</label>
+                                <input asp-for="Model" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Рік випуску</label>
+                                <input asp-for="Year" type="number" class="form-control" 
+                                       min="2000" max="@DateTime.Now.Year" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Ціна (₴)</label>
+                                <input asp-for="Price" type="number" class="form-control" 
+                                       min="1000" step="1000" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Пробіг (км)</label>
+                                <input asp-for="Mileage" type="number" class="form-control" min="0" required>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <h5 class="mb-3"><i class="bi bi-gear me-2"></i>Технічні характеристики</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Тип палива</label>
+                                <select asp-for="FuelType" class="form-select" required>
+                                    @foreach (var fuel in (string[])ViewBag.FuelTypes)
+                                    {
+                                        <option value="@fuel">@fuel</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Коробка передач</label>
+                                <select asp-for="Transmission" class="form-select" required>
+                                    @foreach (var trans in (string[])ViewBag.Transmissions)
+                                    {
+                                        <option value="@trans">@trans</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-3">
+                                <label class="form-label">Кількість дверей</label>
+                                <input asp-for="Doors" type="number" class="form-control" min="2" max="5" value="4" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Кількість місць</label>
+                                <input asp-for="Persons" type="number" class="form-control" min="2" max="9" value="5" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Розмір багажника</label>
+                                <select asp-for="LuggageSize" class="form-select" required>
+                                    @foreach (var size in (string[])ViewBag.LuggageSizes)
+                                    {
+                                        <option value="@size">@size</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Рівень безпеки</label>
+                                <select asp-for="SafetyRating" class="form-select" required>
+                                    @foreach (var safety in (string[])ViewBag.SafetyRatings)
+                                    {
+                                        <option value="@safety">@safety</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <h5 class="mb-3"><i class="bi bi-currency-dollar me-2"></i>Вартість обслуговування</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Вартість обслуговування на рік (₴)</label>
+                                <input asp-for="MaintenanceCost" type="number" class="form-control" 
+                                       min="0" step="100" value="1000" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">URL зображення (необов'язково)</label>
+                                <input asp-for="ImageUrl" class="form-control" placeholder="https://...">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Опис</label>
+                            <textarea asp-for="Description" class="form-control" rows="3" 
+                                      placeholder="Опис автомобіля..."></textarea>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-lg me-2"></i>Додати автомобіль
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                                Скасувати
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

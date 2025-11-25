@@ -1,0 +1,132 @@
+@model List<AutoLeasing.Controllers.CarEvaluationResult>
+@{
+    ViewData["Title"] = "ML Оцінка всіх автомобілів";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1><i class="bi bi-robot me-2"></i>ML Оцінка всіх автомобілів</h1>
+            <p class="text-muted mb-0">Автоматична оцінка за критерієм ціна/якість</p>
+        </div>
+        <a asp-action="Index" class="btn btn-primary">
+            <i class="bi bi-calculator me-2"></i>Ручна оцінка
+        </a>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>@ViewBag.VeryGoodCount</h3>
+                    <small>Дуже добре</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3>@ViewBag.GoodCount</h3>
+                    <small>Добре</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 mb-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body text-center">
+                    <h3>@ViewBag.AcceptableCount</h3>
+                    <small>Прийнятно</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 mb-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body text-center">
+                    <h3>@ViewBag.UnacceptableCount</h3>
+                    <small>Неприйнятно</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Таблиця результатів -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Автомобіль</th>
+                            <th>Ціна</th>
+                            <th>Обслуговування</th>
+                            <th>Безпека</th>
+                            <th>ML Оцінка</th>
+                            <th>Впевненість</th>
+                            <th>Рекомендація</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var result in Model)
+                        {
+                            var badgeClass = result.EvaluationClass switch {
+                                "vgood" => "bg-success",
+                                "good" => "bg-info",
+                                "acc" => "bg-warning text-dark",
+                                _ => "bg-danger"
+                            };
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="@(string.IsNullOrEmpty(result.Car.ImageUrl) ? "https://via.placeholder.com/50x50" : result.Car.ImageUrl)" 
+                                             class="rounded me-2" style="width: 50px; height: 50px; object-fit: cover;"
+                                             onerror="this.src='https://via.placeholder.com/50x50?text=Auto'">
+                                        <div>
+                                            <strong>@result.Car.Brand @result.Car.Model</strong>
+                                            <br><small class="text-muted">@result.Car.Year р.</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@result.Car.Price.ToString("C0", new System.Globalization.CultureInfo("uk-UA"))</td>
+                                <td>@result.Car.MaintenanceCost.ToString("C0", new System.Globalization.CultureInfo("uk-UA"))/рік</td>
+                                <td>
+                                    <span class="badge bg-secondary">@result.Car.SafetyRating</span>
+                                </td>
+                                <td>
+                                    <span class="badge @badgeClass">@result.EvaluationClassUkrainian</span>
+                                </td>
+                                <td>
+                                    @if (result.Confidence.HasValue)
+                                    {
+                                        <div class="progress" style="width: 100px; height: 20px;">
+                                            <div class="progress-bar @badgeClass" style="width: @result.Confidence%">
+                                                @result.Confidence.Value.ToString("F0")%
+                                            </div>
+                                        </div>
+                                    }
+                                </td>
+                                <td style="max-width: 200px;">
+                                    <small>@result.Recommendation</small>
+                                </td>
+                                <td>
+                                    <a asp-controller="Cars" asp-action="Details" asp-route-id="@result.Car.Id" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    @if (result.Car.IsAvailable)
+                                    {
+                                        <a asp-controller="Contracts" asp-action="Create" asp-route-carId="@result.Car.Id"
+                                           class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-file-plus"></i>
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

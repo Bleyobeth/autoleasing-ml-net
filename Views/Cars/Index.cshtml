@@ -1,0 +1,99 @@
+@model AutoLeasing.Models.CarListViewModel
+@{
+    ViewData["Title"] = "Автомобілі";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-car-front me-2"></i>Автомобілі</h1>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-2"></i>Додати автомобіль
+        </a>
+    </div>
+
+    <!-- Фільтри -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Пошук</label>
+                    <input type="text" name="searchTerm" value="@Model.SearchTerm" 
+                           class="form-control" placeholder="Марка або модель...">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Тип палива</label>
+                    <select name="fuelType" class="form-select">
+                        <option value="">Всі</option>
+                        @foreach (var fuel in (string[])ViewBag.FuelTypes)
+                        {
+                            <option value="@fuel" selected="@(Model.FuelTypeFilter == fuel)">@fuel</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Коробка</label>
+                    <select name="transmission" class="form-select">
+                        <option value="">Всі</option>
+                        @foreach (var trans in (string[])ViewBag.Transmissions)
+                        {
+                            <option value="@trans" selected="@(Model.TransmissionFilter == trans)">@trans</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Ціна від</label>
+                    <input type="number" name="minPrice" value="@Model.MinPrice" 
+                           class="form-control" placeholder="0">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Ціна до</label>
+                    <input type="number" name="maxPrice" value="@Model.MaxPrice" 
+                           class="form-control" placeholder="100000">
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input type="checkbox" name="onlyAvailable" value="true" 
+                               class="form-check-input" id="onlyAvailable"
+                               checked="@Model.OnlyAvailable">
+                        <label class="form-check-label" for="onlyAvailable">
+                            Тільки доступні для лізингу
+                        </label>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Результати -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="text-muted">Знайдено: @Model.Cars.Count автомобілів</span>
+        <a asp-controller="Evaluation" asp-action="EvaluateAll" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-robot me-1"></i>ML оцінка всіх авто
+        </a>
+    </div>
+
+    @if (Model.Cars.Any())
+    {
+        <div class="row">
+            @foreach (var car in Model.Cars)
+            {
+                <div class="col-lg-4 col-md-6 mb-4">
+                    @await Html.PartialAsync("_CarCard", car)
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center py-5">
+            <i class="bi bi-info-circle" style="font-size: 3rem;"></i>
+            <h4 class="mt-3">Автомобілів не знайдено</h4>
+            <p class="text-muted">Спробуйте змінити параметри пошуку</p>
+        </div>
+    }
+</div>

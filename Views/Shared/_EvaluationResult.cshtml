@@ -1,0 +1,48 @@
+@model AutoLeasing.Models.CarEvaluationViewModel
+
+@if (!string.IsNullOrEmpty(Model.PredictedClass))
+{
+    var bgClass = Model.PredictedClass switch {
+        "vgood" => "bg-success",
+        "good" => "bg-info",
+        "acc" => "bg-warning",
+        _ => "bg-danger"
+    };
+    
+    var iconClass = Model.PredictedClass switch {
+        "vgood" => "bi-star-fill",
+        "good" => "bi-check-circle-fill",
+        "acc" => "bi-exclamation-circle-fill",
+        _ => "bi-x-circle-fill"
+    };
+    
+    <div class="card @bgClass text-white">
+        <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+                <i class="bi @iconClass me-3" style="font-size: 3rem;"></i>
+                <div>
+                    <h3 class="mb-0">@Model.PredictedClassUkrainian</h3>
+                    <small>Оцінка за критерієм ціна/якість</small>
+                </div>
+            </div>
+            
+            @if (Model.Confidence.HasValue)
+            {
+                <div class="progress mb-3" style="height: 10px;">
+                    <div class="progress-bar bg-light" role="progressbar" 
+                         style="width: @Model.Confidence%">
+                    </div>
+                </div>
+                <small>Впевненість: @Model.Confidence.Value.ToString("F1")%</small>
+            }
+            
+            <hr class="my-3 opacity-50">
+            
+            <div class="recommendation">
+                <i class="bi bi-lightbulb me-2"></i>
+                <strong>Рекомендація:</strong>
+                <p class="mb-0 mt-2">@Model.Recommendation</p>
+            </div>
+        </div>
+    </div>
+}

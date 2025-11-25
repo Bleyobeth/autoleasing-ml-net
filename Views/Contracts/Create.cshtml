@@ -1,0 +1,187 @@
+@model AutoLeasing.Models.CreateContractViewModel
+@{
+    ViewData["Title"] = "Новий договір лізингу";
+}
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index">Договори</a></li>
+                    <li class="breadcrumb-item active">Новий договір</li>
+                </ol>
+            </nav>
+
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="bi bi-file-plus me-2"></i>Створення договору лізингу</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post" id="contractForm">
+                        @Html.AntiForgeryToken()
+                        
+                        <h5 class="mb-3"><i class="bi bi-person me-2"></i>Клієнт</h5>
+                        <div class="mb-4">
+                            <select asp-for="ClientId" class="form-select form-select-lg" required>
+                                <option value="">Оберіть клієнта...</option>
+                                @foreach (var client in Model.AvailableClients)
+                                {
+                                    <option value="@client.Id" selected="@(Model.ClientId == client.Id)">
+                                        @client.FullName - @client.Email
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="ClientId" class="text-danger"></span>
+                        </div>
+                        
+                        <h5 class="mb-3"><i class="bi bi-car-front me-2"></i>Автомобіль</h5>
+                        <div class="mb-4">
+                            <select asp-for="CarId" class="form-select form-select-lg" id="carSelect" required>
+                                <option value="">Оберіть автомобіль...</option>
+                                @foreach (var car in Model.AvailableCars)
+                                {
+                                    <option value="@car.Id" data-price="@car.Price" 
+                                            selected="@(Model.CarId == car.Id)">
+                                        @car.Brand @car.Model (@car.Year) - @car.Price.ToString("C0", new System.Globalization.CultureInfo("uk-UA"))
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="CarId" class="text-danger"></span>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <h5 class="mb-3"><i class="bi bi-calendar me-2"></i>Умови лізингу</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Дата початку</label>
+                                <input asp-for="StartDate" type="date" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Термін (місяців)</label>
+                                <select asp-for="LeasePeriodMonths" class="form-select" id="periodSelect">
+                                    <option value="12">12 місяців</option>
+                                    <option value="24" selected>24 місяці</option>
+                                    <option value="36">36 місяців</option>
+                                    <option value="48">48 місяців</option>
+                                    <option value="60">60 місяців</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Початковий внесок: <span id="dpValue">@Model.DownPaymentPercentage%</span></label>
+                            <input asp-for="DownPaymentPercentage" type="range" class="form-range" 
+                                   min="0" max="50" step="5" id="dpRange">
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Примітки</label>
+                            <textarea asp-for="Notes" class="form-control" rows="3" 
+                                      placeholder="Додаткові примітки до договору..."></textarea>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-lg me-2"></i>Створити договір
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                                Скасувати
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-calculator me-2"></i>Калькуляція</h5>
+                </div>
+                <div class="card-body">
+                    <div id="calcPreview">
+                        <p class="text-muted text-center">Оберіть автомобіль для розрахунку</p>
+                    </div>
+                    <div id="calcResult" class="d-none">
+                        <table class="table table-sm">
+                            <tr>
+                                <td>Вартість авто:</td>
+                                <td class="text-end fw-bold" id="calcCarPrice">-</td>
+                            </tr>
+                            <tr>
+                                <td>Початковий внесок:</td>
+                                <td class="text-end" id="calcDownPayment">-</td>
+                            </tr>
+                            <tr class="table-primary">
+                                <td>Щомісячний платіж:</td>
+                                <td class="text-end fw-bold fs-5" id="calcMonthly">-</td>
+                            </tr>
+                            <tr>
+                                <td>Загальна сума:</td>
+                                <td class="text-end fw-bold" id="calcTotal">-</td>
+                            </tr>
+                            <tr class="text-muted">
+                                <td><small>Переплата (8% річних):</small></td>
+                                <td class="text-end"><small id="calcInterest">-</small></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const carSelect = document.getElementById('carSelect');
+    const periodSelect = document.getElementById('periodSelect');
+    const dpRange = document.getElementById('dpRange');
+    const dpValue = document.getElementById('dpValue');
+    
+    dpRange.addEventListener('input', function() {
+        dpValue.textContent = this.value + '%';
+        calculateLease();
+    });
+    
+    carSelect.addEventListener('change', calculateLease);
+    periodSelect.addEventListener('change', calculateLease);
+    
+    function calculateLease() {
+        const carId = carSelect.value;
+        const months = parseInt(periodSelect.value);
+        const dpPercent = parseInt(dpRange.value);
+        
+        if (!carId) {
+            document.getElementById('calcPreview').classList.remove('d-none');
+            document.getElementById('calcResult').classList.add('d-none');
+            return;
+        }
+        
+        fetch('/Contracts/Calculate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `carId=${carId}&months=${months}&downPaymentPercent=${dpPercent}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) return;
+            
+            document.getElementById('calcPreview').classList.add('d-none');
+            document.getElementById('calcResult').classList.remove('d-none');
+            
+            const fmt = new Intl.NumberFormat('uk-UA', { style: 'currency', currency: 'UAH', maximumFractionDigits: 0 });
+            document.getElementById('calcCarPrice').textContent = fmt.format(data.carPrice);
+            document.getElementById('calcDownPayment').textContent = fmt.format(data.downPayment);
+            document.getElementById('calcMonthly').textContent = fmt.format(data.monthlyPayment);
+            document.getElementById('calcTotal').textContent = fmt.format(data.totalAmount);
+            document.getElementById('calcInterest').textContent = fmt.format(data.interestPaid);
+        });
+    }
+    
+    // Розрахунок при завантаженні якщо авто вже обрано
+    if (carSelect.value) calculateLease();
+</script>
+}

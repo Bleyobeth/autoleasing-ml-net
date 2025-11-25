@@ -1,0 +1,113 @@
+@model AutoLeasing.Models.Client
+@{
+    ViewData["Title"] = "Реєстрація клієнта";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-controller="Clients" asp-action="Index">Клієнти</a></li>
+                    <li class="breadcrumb-item active">Реєстрація</li>
+                </ol>
+            </nav>
+
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-person-plus me-2"></i>Реєстрація нового клієнта</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        
+                        <h5 class="mb-3"><i class="bi bi-person me-2"></i>Особисті дані</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Ім'я</label>
+                                <input asp-for="FirstName" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Прізвище</label>
+                                <input asp-for="LastName" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Дата народження</label>
+                                <input asp-for="DateOfBirth" type="date" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Адреса</label>
+                                <input asp-for="Address" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <h5 class="mb-3"><i class="bi bi-envelope me-2"></i>Контактна інформація</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input asp-for="Email" type="email" class="form-control" required>
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Телефон</label>
+                                <input asp-for="Phone" class="form-control" placeholder="+380..." required>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <h5 class="mb-3"><i class="bi bi-car-front me-2"></i>Водійська інформація</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Номер посвідчення</label>
+                                <input asp-for="DriverLicenseNumber" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Дата видачі посвідчення</label>
+                                <input asp-for="DriverLicenseIssueDate" type="date" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <h5 class="mb-3"><i class="bi bi-wallet2 me-2"></i>Фінансова інформація</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Щомісячний дохід (₴)</label>
+                                <input asp-for="MonthlyIncome" type="number" class="form-control" min="0" step="1000" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Статус зайнятості</label>
+                                <select asp-for="EmploymentStatus" class="form-select" required>
+                                    @foreach (var status in (string[])ViewBag.EmploymentStatuses)
+                                    {
+                                        var text = status switch {
+                                            "Employed" => "Найманий працівник",
+                                            "Self-Employed" => "Підприємець",
+                                            _ => "Безробітний"
+                                        };
+                                        <option value="@status">@text</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-lg me-2"></i>Зареєструвати
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                                Скасувати
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
